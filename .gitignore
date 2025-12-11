@@ -1,0 +1,18 @@
+# DO NOT PUSH SECRETS
+*.env
+*.secret
+*.key
+*.crt
+*.pem
+
+# Kube configs
+kubeconfig
+*.kubeconfig
+
+# Sensitive files
+secrets.yaml
+secret.yaml
+
+# OS / Editor junk files
+.DS_Store
+*.log

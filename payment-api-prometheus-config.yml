@@ -1,0 +1,53 @@
+# Payment API Prometheus Metrics Configuration
+# Add to your payment-api-service deployment
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-api-service
+spec:
+  template:
+    metadata:
+      annotations:
+        # Enable Prometheus scraping
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/port: "8080"
+        prometheus.io/scheme: "http"
+        # Add custom labels for better filtering
+        prometheus.io/job: "payment-api-service"
+    spec:
+      containers:
+        - name: payment-api
+          image: your-payment-api-image:latest
+          ports:
+            - containerPort: 8080
+          env:
+            # Enable Actuator endpoints
+            - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+              value: "health,info,metrics,prometheus"
+            - name: MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED
+              value: "true"
+            # Add custom metrics
+            - name: MANAGEMENT_METRICS_ENABLE_ALL
+              value: "true"
+            # Configure scrape interval
+            - name: MANAGEMENT_METRICS_DISTRIBUTION_PERCENTILES_HISTOGRAM
+              value: "true"
+            - name: MANAGEMENT_METRICS_DISTRIBUTION_SLO
+              value: "0.1,0.5,1,2,5"
+            # Custom payment metrics
+            - name: CUSTOM_METRICS_ENABLED
+              value: "true"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 5
